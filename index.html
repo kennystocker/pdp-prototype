@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Product page prototype: buy box over photo</title>
+<meta name="claude:search" content="A clickable phone prototype of an outdoor clothing product page for a down jacket. The buy box sits over the bottom of the product photo and slides over it as you scroll, with swipeable photos, colour and size choice, a size menu or size buttons, a sticky buy bar at the top or bottom, and stock states such as pre-order, sold out with an email-me-when-back form, and no longer available. Also called a mobile PDP mock-up or product detail page prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Semi+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped mobile product page, not a mock-up of one: plain, quiet, real copy.
+   IDEA: the Alpkit product page as it would run on a phone, buy box over the photo.
+   PICTURE: the product photo itself, swiped and covered by the box.
+   COLOUR and TYPE: Alpkit tokens (black #181818, builder green #528509, off white #f5f5f5, warm border #e7e4de); Barlow and Barlow Semi Condensed.
+   LAYOUT: one 430px phone column; header fixed, photo sticky, box scrolls over it. */
+:root{color-scheme:light;--ink:#181818;--mute:#4d4d4d;--green:#528509;--off:#f5f5f5;--line:#e7e4de;--grey:#ccc;--img:#f2f2f2;--hdr:84px;--w:min(100vw,430px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:auto}
+body{margin:0;background:#dedbd6;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #1a6dff;outline-offset:2px}
+.col{width:var(--w);margin:0 auto;background:#fff;min-height:100vh;position:relative}
+.fix{position:fixed;left:50%;transform:translateX(-50%);width:var(--w);z-index:40}
+/* header */
+.hdr{top:0;height:var(--hdr)}
+.bar1{height:32px;background:#181818;color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px}
+.bar1 b{font:800 13px/1 "Barlow Semi Condensed";letter-spacing:.02em}
+.bar2{height:52px;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;padding:0 16px;gap:18px}
+.bar2 img{height:24px;width:auto;margin-right:auto}
+.ico{width:24px;height:24px;position:relative;display:grid;place-items:center}
+.ico svg{width:24px;height:24px}
+.badge{position:absolute;top:-6px;right:-8px;background:var(--green);color:#fff;font:600 11px/18px Barlow;min-width:18px;height:18px;border-radius:9px;text-align:center;padding:0 4px;display:none}
+.protobtn{margin-left:auto;font:600 11px/1 Barlow;color:#fff;border:1px solid #666;border-radius:99px;padding:4px 9px}
+/* media */
+.page{padding-top:var(--hdr)}
+.media{top:var(--hdr);z-index:1;background:#fff;will-change:transform}
+.hdr{will-change:transform}
+.spacer{height:calc(var(--w) + 64px)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;width:var(--w);height:var(--w);background:var(--img)}
+.gal::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;height:100%;position:relative}
+.slide img,.slide video{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs{position:absolute;top:-62px;left:0;right:0;display:flex;justify-content:center;gap:6px;padding:0 16px}
+.thumb{flex:0 0 52px;height:52px;border-radius:8px;overflow:hidden;background:var(--img);position:relative;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.thumb[aria-current=true]{border-color:var(--ink)}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center}
+/* sheet */
+.sheet{position:relative;z-index:2;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.card{padding:8px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.handle{width:36px;height:4px;border-radius:2px;background:#d9d9d9;margin:0 auto 4px}
+h1{font:800 22px/24px "Barlow Semi Condensed";margin:0;text-wrap:balance}
+.facts{font-size:14px;line-height:1.4;color:var(--mute);margin-top:2px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.price{font:600 22px/1.2 "Barlow Semi Condensed"}
+.pill{display:inline-flex;align-items:center;gap:4px;border:1px solid #d9d9d9;background:var(--off);border-radius:99px;padding:4px 8px 4px 10px;font:600 12px/1 Barlow;text-decoration:none;color:var(--ink);min-height:28px}
+.sw{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid transparent}
+.sw span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.sw svg{opacity:0}.sw[aria-pressed=true] svg{opacity:1}
+.cname{font:600 14px/1 "Barlow Semi Condensed";text-transform:uppercase;letter-spacing:.02em}
+.sglink{margin-left:auto;display:flex;align-items:center;gap:6px;font:600 14px/1 "Barlow Semi Condensed";text-decoration:underline}
+.sglink svg{width:20px;height:20px}
+.sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-top:6px}
+.sz{position:relative;height:44px;border-radius:6px;background:var(--off);font:600 15px/1 "Barlow Semi Condensed";color:var(--ink)}
+.sz[aria-pressed=true]{background:var(--green);color:#fff}
+.sz.out{color:#b3b3b3}
+.sz.out[aria-pressed=true]{background:#e4e2dd;color:#8a8a8a;box-shadow:inset 0 0 0 2px #8a8a8a}
+.sz .tg{position:absolute;top:-7px;right:-3px;font:700 9px/1 Barlow;background:var(--ink);color:#fff;padding:2px 5px;border-radius:99px;letter-spacing:.03em}
+.sz .bl{position:absolute;top:3px;right:3px;width:12px;height:12px;fill:#9a9a9a}
+#colours.nudge{animation:nudge .45s}
+.cname.none{text-transform:none;letter-spacing:0;color:var(--mute)}
+.sizes.nudge{animation:nudge .45s}
+@keyframes nudge{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.hint{font-size:14px;color:var(--mute);margin:-2px 0 0}
+.hint a{color:var(--ink);font-weight:600}
+.hint.warn{color:#b3261e}
+.btn{height:48px;border-radius:88px;font:600 15px/1 "Barlow Semi Condensed";text-transform:uppercase;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;padding:0 20px;white-space:nowrap}
+.btn.go{background:var(--green);color:#fff;flex:1}
+.btn.out{border:1px solid var(--ink);background:#fff}
+#addBtn{flex:1}
+.btn.blk{background:var(--ink);color:#fff;height:40px;padding:0 16px;font-size:14px}
+.del{font-size:12px;line-height:1.4;color:var(--mute)}
+.pulse{animation:pulse 1.2s}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(82,133,9,0)}30%{box-shadow:0 0 0 6px rgba(82,133,9,.35)}}
+.desc{padding:8px 16px 24px;border-top:1px solid var(--line);margin-top:8px}
+.desc h2{font:600 18px/1.3 "Barlow Semi Condensed";margin:22px 0 6px}
+.desc p{margin:12px 0}
+.desc ul{padding-left:20px;margin:12px 0}.desc li{margin:6px 0}
+.rev{padding:24px 16px 40px;border-top:1px solid var(--line)}
+.rev h2{font:800 22px/1.2 "Barlow Semi Condensed";margin:0 0 6px}
+.rev p{margin:0;color:var(--mute);font-size:14px}
+.foot{height:160px;background:#181818}
+/* sticky bars */
+.sbot{bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;transform:translate(-50%,110%);transition:transform .25s ease}
+.sbot.show{transform:translate(-50%,0)}
+.sbot .p{font:600 20px/1.1 "Barlow Semi Condensed"}
+.sbot .c{font-size:14px;color:var(--mute);white-space:nowrap}
+.stop{top:var(--hdr);will-change:top;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px;display:flex;align-items:center;gap:10px;z-index:35;opacity:0;pointer-events:none;transform:translate(-50%,-8px);transition:opacity .2s,transform .2s}
+.stop.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.stop img{width:40px;height:40px;border-radius:6px;background:var(--img);object-fit:cover}
+.stop .t{font:600 14px/1.25 "Barlow Semi Condensed";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop .p{font-size:14px;color:var(--mute);line-height:1.2}
+/* size menu */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:60;opacity:0;pointer-events:none;transition:opacity .15s}
+.dim.show{opacity:1;pointer-events:auto}
+.menu{position:fixed;z-index:61;width:260px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:0 8px 8px;overflow-y:auto;display:none;transform-origin:bottom left}
+.menu.show{display:block;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:6px 0 2px 8px;position:sticky;top:0;background:#fff}
+.mh b{font:600 16px/1 "Barlow Semi Condensed"}
+.mx{width:44px;height:36px;display:grid;place-items:center;margin-right:-6px}
+.mx svg{width:16px;height:16px}
+.mr{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;border-radius:6px;padding:0 10px;font:600 15px/1 "Barlow Semi Condensed";text-align:left}
+.mr[aria-selected=true]{background:var(--off)}
+.mr small{font:400 14px/1 Barlow;color:var(--mute)}
+.mr small.pre{color:var(--ink);font-weight:600}
+.mr.out .s{opacity:.45}.mr.out:not(.none):not(.gone) small{text-decoration:underline}
+.mr svg{width:20px;height:20px}
+.mf{display:flex;align-items:center;gap:6px;padding:10px 10px 4px;font:600 14px/1 "Barlow Semi Condensed";text-decoration:underline}
+.mf svg{width:20px;height:20px}
+/* email me sheet */
+.bis{position:fixed;left:50%;bottom:0;width:var(--w);transform:translate(-50%,105%);background:#fff;border-radius:16px 16px 0 0;z-index:62;padding:8px 16px calc(24px + env(safe-area-inset-bottom));transition:transform .22s ease;box-shadow:0 -8px 24px rgba(0,0,0,.16)}
+.bis.show{transform:translate(-50%,0)}
+.bis h2{font:800 20px/1.2 "Barlow Semi Condensed";margin:6px 0 2px}
+.bis .pn{font-size:14px;color:var(--mute);margin:0 0 12px}
+.bis label{display:block;font:600 14px/1 "Barlow Semi Condensed";margin:12px 0 6px}
+.bis select,.bis input[type=email]{width:100%;height:44px;border:1px solid #bdbdbd;border-radius:6px;padding:0 10px;font:16px Barlow;background:#fff;color:var(--ink)}
+.bis .ck{display:flex;gap:8px;align-items:flex-start;font:400 14px/1.4 Barlow;margin:14px 0 16px}
+.bis .ck input{width:20px;height:20px;margin:0;flex:none}
+.bis .btn{width:100%}
+.bis .sm{font-size:12px;color:var(--mute);margin:10px 0 0}
+.bis .done{font-size:16px;margin:8px 0 16px}
+.bis .top{display:flex;justify-content:space-between;align-items:center}
+/* toast */
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#181818;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:min(92vw,400px);z-index:70;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* prototype panel */
+.panel{position:fixed;top:32px;left:50%;transform:translateX(-50%);width:var(--w);background:#fff;z-index:80;padding:14px 16px;border-bottom:1px solid #ccc;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none}
+.panel.show{display:block}
+.panel h3{margin:0 0 4px;font:800 16px/1.2 "Barlow Semi Condensed"}
+.seg{display:flex;border:1px solid var(--ink);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.seg button{flex:1;height:40px;font:600 14px/1 "Barlow Semi Condensed"}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.panel p{font-size:13px;color:var(--mute);margin:4px 0 0}
+.panel label{font:600 13px/1 Barlow}
+.clean .protobtn{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="col">
+  <header class="fix hdr">
+    <div class="bar1"><b>SONDER</b><button class="protobtn" id="protoBtn" aria-expanded="false">Prototype</button></div>
+    <div class="bar2">
+      <img src="img/logo.png" alt="Alpkit">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.6 21l-6.3-6.3a6.1 6.1 0 0 1-3.8 1.3A6.3 6.3 0 0 1 3 9.5 6.3 6.3 0 0 1 9.5 3 6.3 6.3 0 0 1 16 9.5a6.1 6.1 0 0 1-1.3 3.8L21 19.6 19.6 21zM9.5 14A4.4 4.4 0 0 0 14 9.5 4.4 4.4 0 0 0 9.5 5 4.4 4.4 0 0 0 5 9.5 4.4 4.4 0 0 0 9.5 14z" fill="#181818"/></svg></span>
+      <span class="ico" aria-label="Basket"><svg viewBox="0 0 24 24"><path d="M21.1 5c0-.5-.5-.9-1-1H16a4 4 0 0 0-8 0H3.9c-.5 0-1 .4-1 1v18c0 .6.4 1 1 1h16.2c.6 0 1-.4 1-1V5zM12 1a3 3 0 0 1 3 3H9a3 3 0 0 1 3-3zM3.9 5H20v18H3.9V5z" fill="#181818"/></svg><span class="badge" id="badge">0</span></span>
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18v-2h18v2H3zm0-5v-2h18v2H3zm0-5V6h18v2H3z" fill="#181818"/></svg></span>
+    </div>
+  </header>
+
+  <div class="panel" id="panel" role="dialog" aria-label="Prototype options">
+    <h3>Prototype options</h3>
+    <label>Size choice</label>
+    <div class="seg" id="segSize"><button data-v="menu">Size menu</button><button data-v="buttons">Size buttons</button></div>
+    <label>Sticky buy bar</label>
+    <div class="seg" id="segBar"><button data-v="bottom">At the bottom</button><button data-v="top">At the top</button></div>
+    <label>Stock</label>
+    <div class="seg" id="segStock"><button data-v="live">Live, 14 Dec</button><button data-v="demo">Every state</button></div>
+    <p><b>Every state</b> uses made-up stock to show each case: Outer Space M only 3 left, L on pre-order, XL sold out and back around 20 January; Blaze S no longer available, M on pre-order, XL sold out, XXL sells out as you add it. XS is closed in Outer Space and not made in Blaze, so it's hidden in both.</p>
+    <p>Changing an option resets the page. To hide this button for customer sessions, add <b>-clean</b> to the end of the link, for example <b>#buttons-top-clean</b>.</p>
+  </div>
+
+  <main class="page">
+    <section class="stage">
+      <div class="fix media" id="media">
+        <div class="gal" id="gal" aria-label="Product photos" tabindex="0"></div>
+      </div>
+      <div class="spacer" aria-hidden="true"></div>
+
+      <div class="sheet" id="sheet">
+        <div class="thumbs" id="thumbs" aria-label="Photo thumbnails"></div>
+        <div class="card" id="card">
+          <div class="handle" aria-hidden="true"></div>
+          <div>
+            <h1>Men's Filoment Hoody Micro-Baffle Down Jacket</h1>
+            <div class="facts">650 fill power recycled down · 419g</div>
+          </div>
+          <div class="row between">
+            <span class="price">£159.99</span>
+            <a class="pill" href="#reviews" id="pill"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6 5.6 21.1 7 14l-5.3-5 7.2-.9z" fill="#F5C400"/></svg>4.7 (144)<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="#4d4d4d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="row" id="colours"></div>
+          <div class="sizes" id="sizes" hidden></div>
+          <p class="hint" id="hint" hidden></p>
+          <div class="row" id="buyrow">
+            <button class="btn out" id="sizeBtn" aria-haspopup="listbox" aria-expanded="false">Size ▾</button>
+            <button class="btn go" id="addBtn">Add to basket</button>
+          </div>
+          <div class="del">Free UK delivery over £60 · 30-day returns · Alpine Bond guarantee</div>
+        </div>
+
+        <div class="desc">
+          <p>Filoment is our incredibly light and packable micro-baffle down jacket. It's the layer for cold starts, breezy summits and chilly evenings at camp, giving you warmth without unnecessary bulk</p>
+          <p>Its slim, active fit layers easily beneath a waterproof shell, while 650 fill power RE:DOWN recycled down provides excellent warmth for its weight. The wind-resistant outer has a PFAS-free DWR to shrug off light showers and snow flurries.</p>
+          <ul>
+            <li><strong>Lightweight, packable warmth</strong> - 650 fill power RE:DOWN recycled down</li>
+            <li><strong>Made for active mountain use</strong> - slim fit layers easily beneath a waterproof shell</li>
+            <li><strong>Weather-resistant protection</strong> - wind-resistant outer with PFAS-free DWR</li>
+            <li><strong>Freedom to move</strong> - micro-baffle construction and articulated arms</li>
+          </ul>
+          <h2>Made for movement</h2>
+          <p>Filoment keeps things slim and simple for active days in the mountains. Articulated arms give you freedom to move on technical ground, while the adjustable under-helmet hood, elasticated cuffs and adjustable hem help seal in warmth.</p>
+          <p>Two zipped hand pockets, two internal dump pockets and a zipped chest pocket keep essentials close to hand. A durable Vislon front zip stands up to regular mountain use.</p>
+          <h2>Recycled down. New adventures.</h2>
+          <p>Filoment uses 650 fill power RE:DOWN, made from down recovered from existing products, then carefully cleaned and processed for a new life. It gives you the warmth, loft and packability of new down with a smaller environmental footprint.</p>
+          <p>The insulation is 100% GRS-certified recycled down, while both the outer and lining are made from 100% recycled nylon. A PFAS-free DWR helps protect the down from light rain and snow.</p>
+          <h2>A staff and customer favourite</h2>
+          <p>Incredibly packable and light, Filoment is a staff favourite. We’ve worn ours on evenings around camp, Alpine starts, and even as part of our sleep systems on ambitiously minimalist mountain marathons.</p>
+        </div>
+        <div class="rev" id="reviews">
+          <h2>Reviews</h2>
+          <p>4.7 out of 5 from 144 reviews. The reviews from the live page go here; the pill in the buy box jumps to this point.</p>
+        </div>
+        <div class="foot" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="fix sbot" id="sbot" aria-hidden="true">
+    <div><div class="p">£159.99</div><div class="c" id="sbotChoice">Choose a size</div></div>
+    <button class="btn go" id="sbotBtn">Choose a size</button>
+  </div>
+  <div class="fix stop" id="stop" aria-hidden="true">
+    <img id="stopImg" alt="">
+    <div style="flex:1"><div class="t">Men's Filoment Hoody Micro-Baffle Down Jacket</div><div class="p">£159.99</div></div>
+    <button class="btn blk" id="stopBtn">Choose your options</button>
+  </div>
+</div>
+
+<div class="dim" id="dim"></div>
+<div class="menu" id="menu" role="listbox" aria-label="Choose a size"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="bis" id="bis" role="dialog" aria-modal="true" aria-labelledby="bisT" aria-hidden="true">
+  <div class="handle" aria-hidden="true"></div>
+  <div class="top"><h2 id="bisT">Email me when it's back</h2><button class="mx" id="bisX" aria-label="Close"></button></div>
+  <p class="pn">Men's Filoment Hoody Micro-Baffle Down Jacket</p>
+  <form id="bisF" novalidate>
+    <label for="bisV">Size and colour</label>
+    <select id="bisV"></select>
+    <label for="bisE">Email address</label>
+    <input type="email" id="bisE" autocomplete="email" placeholder="you@example.com" required>
+    <label class="ck"><input type="checkbox" id="bisN" checked><span>Sign up to Alpkit Espresso newsletter sharing tales of Go Nice Places Do Good Things</span></label>
+    <button class="btn go" type="submit">Email me</button>
+    <p class="sm">We never have and never will share your information with anybody else.</p>
+  </form>
+  <div id="bisDone" hidden><p class="done" id="bisMsg"></p><button class="btn out" id="bisOk" type="button" style="width:100%">Close</button></div>
+</div>
+
+<script>
+{
+const HDR = 84;
+const ICON = {
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 5.6a1 1 0 0 1 0 1.4L9.7 17.7a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l4.3 4.2 9.9-9.9a1 1 0 0 1 1.4 0z" fill="#528509"/></svg>',
+  close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22" stroke="#181818" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  ruler:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.3" fill="none" stroke="#181818" stroke-width="1.4"/><path d="M7.8 5h8.4l1.4 13.5h-3.4L12 10.5l-2.2 8H6.4z" fill="none" stroke="#181818" stroke-width="1.1" stroke-linejoin="round"/></svg>',
+  play:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg>',
+  bell:'<svg class="bl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a1 1 0 0 1 1 1v.6A4.5 4.5 0 0 1 12.5 7v4l1.5 1.5V13H2v-.5L3.5 11V7A4.5 4.5 0 0 1 7 2.6V2a1 1 0 0 1 1-1zm-1.5 13h3a1.5 1.5 0 0 1-3 0z"/></svg>'
+};
+const SIZES = ['XS','S','M','L','XL','XXL'];
+const SIZE_NAMES = {XS:'X-Small',S:'Small',M:'Medium',L:'Large',XL:'X-Large',XXL:'XX-Large'};
+/* Each size: [stock shown, status, date, stock really left].
+   Status as Khaos sets it on the variant: open, pre (pre order), closed, clear (clearance).
+   Closed and clearance never come back. null = not made in this colour.
+   Live: read from Shopify on 14 Dec 2026. Every state: made up to show each case. */
+const STOCK = {
+  live:{
+    os:{XS:[0,'closed'],S:[44,'open'],M:[74,'open'],L:[91,'open'],XL:[76,'open'],XXL:[17,'open']},
+    bl:{XS:null,S:[20,'open'],M:[49,'open'],L:[83,'open'],XL:[43,'open'],XXL:[8,'open']}
+  },
+  demo:{
+    os:{XS:[0,'closed'],S:[44,'open'],M:[3,'open'],L:[40,'pre','18 January'],XL:[0,'open','20 January'],XXL:[17,'open']},
+    bl:{XS:null,S:[0,'closed'],M:[49,'pre','18 January'],L:[83,'open'],XL:[0,'open'],XXL:[1,'open',null,0]}
+  }
+};
+const COLOURS = [
+  {id:'os', name:'Outer Space', hex:'#242b4d', photos:['img/os-1.jpg','img/os-2.jpg','img/os-3.jpg']},
+  {id:'bl', name:'Blaze', hex:'#d9401f', photos:['img/bl-1.jpg','img/bl-2.jpg','img/bl-3.jpg']}
+];
+const LOW = 10;
+const VIDEO = 'img/video.mp4#t=0.1';
+
+const $ = id => document.getElementById(id);
+const gal=$('gal'), thumbs=$('thumbs'), sheet=$('sheet'), hdrEl=document.querySelector('.hdr'), media=$('media'), card=$('card'), sizesEl=$('sizes'), hint=$('hint'), coloursEl=$('colours'),
+      sizeBtn=$('sizeBtn'), addBtn=$('addBtn'), buyrow=$('buyrow'), menu=$('menu'), dim=$('dim'), sbot=$('sbot'), stop=$('stop'), toastEl=$('toast'), bis=$('bis');
+
+const state = {colour:null, size:null, mode:'menu', bar:'bottom', stock:'live', clean:false, slide:0, basket:0};
+let stock = {};
+
+function readHash(){
+  const h = location.hash.replace('#','');
+  state.mode = h.includes('buttons') ? 'buttons' : 'menu';
+  state.bar = h.includes('top') ? 'top' : 'bottom';
+  state.stock = h.includes('demo') ? 'demo' : 'live';
+  state.clean = h.includes('clean');
+}
+function writeHash(){ history.replaceState(null,'','#'+state.mode+'-'+state.bar+(state.stock==='demo'?'-demo':'')+(state.clean?'-clean':'')); }
+
+let toastT;
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),2600); }
+
+const shortDate = d => { const [a,b] = d.split(' '); return a+' '+b.slice(0,3); };
+const entry = (ci,s) => stock[COLOURS[ci].id][s];
+const gone = e => e && e[0]<=0 && (e[1]==='closed' || e[1]==='clear');
+
+/* what a size shows: in one colour, or across the colours on sale when no colour is chosen */
+function info(ci, s){
+  if (ci===null){
+    const es = COLOURS.map((c,i)=>entry(i,s)).filter(Boolean);
+    const buy = es.filter(e=>e[0]>0);
+    if (buy.length) return buy.every(e=>e[1]==='pre') ? {k:'pre', note:'Pre-order'} : {k:'ok', note:''};
+    if (es.some(e=>!gone(e))) return {k:'soon', out:true, note:'Sold out · Email me'};
+    return {k:'gone', out:true, note:'No longer available'};
+  }
+  const c = COLOURS[ci], e = entry(ci,s);
+  if (!e) return {k:'none', out:true, note:'Not made in '+c.name};
+  const [q, st, d] = e;
+  if (q<=0){
+    if (st==='closed' || st==='clear') return {k:'gone', out:true, note:'No longer available'};
+    return {k:'soon', out:true, note: d ? 'Sold out · back around '+shortDate(d) : 'Sold out · Email me', date:d};
+  }
+  if (st==='pre') return {k:'pre', note:'Pre-order · from '+(d?shortDate(d):'date to follow'), date:d};
+  if (q<=LOW) return {k:'low', note:'Only '+q+' left', q};
+  return {k:'ok', note:''};
+}
+const buyable = n => n.k==='ok' || n.k==='low' || n.k==='pre';
+/* a size closed or not made in every colour isn't shown at all */
+const visibleSizes = () => SIZES.filter(s => COLOURS.some((c,i)=>{ const e=entry(i,s); return e && !gone(e); }));
+const otherColour = s => COLOURS.findIndex((c,i)=> i!==state.colour && buyable(info(i,s)));
+
+/* gallery: with no colour chosen, the main photo of each colour on sale, then the video */
+function photos(){
+  return state.colour===null
+    ? COLOURS.map(c=>({src:c.photos[0], alt:c.name}))
+    : COLOURS[state.colour].photos.map((p,i)=>({src:p, alt:COLOURS[state.colour].name+' photo '+(i+1)}));
+}
+function renderGallery(){
+  const ph = photos();
+  gal.innerHTML = ph.map((p,i)=>`<div class="slide"><img src="${p.src}" alt="${p.alt}" ${i? 'loading="lazy"':''}></div>`).join('')
+    + `<div class="slide"><video id="vid" src="${VIDEO}" muted playsinline loop preload="metadata" aria-label="Product video"></video></div>`;
+  thumbs.innerHTML = ph.map((p,i)=>`<button class="thumb" data-i="${i}" aria-label="${p.alt}"><img src="${p.src}" alt=""></button>`).join('')
+    + `<button class="thumb" data-i="${ph.length}" aria-label="Video"><video src="${VIDEO}" muted playsinline preload="metadata"></video><span class="play"><span>${ICON.play}</span></span></button>`;
+  gal.scrollLeft = 0; state.slide = 0; markSlide();
+  $('stopImg').src = ph[0].src;
+}
+function markSlide(){
+  [...thumbs.children].forEach((t,i)=>t.setAttribute('aria-current', i===state.slide));
+  const v = $('vid'), last = thumbs.children.length-1; if (v){ if (state.slide===last){ v.play().catch(()=>{}); } else v.pause(); }
+}
+gal.addEventListener('scroll', ()=>{ const i = Math.round(gal.scrollLeft / gal.clientWidth); if (i!==state.slide){ state.slide=i; markSlide(); } }, {passive:true});
+gal.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); const i=Math.max(0,Math.min(thumbs.children.length-1,state.slide+(e.key==='ArrowRight'?1:-1))); gal.scrollTo({left:i*gal.clientWidth,behavior:'smooth'}); } });
+thumbs.addEventListener('click', e=>{ const t=e.target.closest('.thumb'); if(!t) return; gal.scrollTo({left:+t.dataset.i*gal.clientWidth, behavior:'smooth'}); });
+
+/* colour */
+function renderColours(){
+  coloursEl.innerHTML = COLOURS.map((c,i)=>`<button class="sw" data-i="${i}" aria-pressed="${i===state.colour}" aria-label="${c.name}"><span style="background:${c.hex}"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M20.3 5.6a1 1 0 0 1 0 1.4L9.7 17.7a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l4.3 4.2 9.9-9.9a1 1 0 0 1 1.4 0z" fill="#fff"/></svg></span></button>`).join('')
+    + (state.colour===null ? `<span class="cname none">Choose a colour</span>` : `<span class="cname">${COLOURS[state.colour].name}</span>`)
+    + (state.mode==='buttons' ? `<button class="sglink" id="sg2">${ICON.ruler}Size guide</button>` : '');
+}
+function chooseColour(i){
+  if (i===state.colour) return;
+  state.colour = i;   // the customer's size is kept; if it can't be bought in this colour, the hint says why
+  renderColours(); renderGallery(); renderAll();
+}
+coloursEl.addEventListener('click', e=>{
+  if (e.target.closest('#sg2')) { toast('The size guide opens here.'); return; }
+  const b=e.target.closest('.sw'); if(!b) return;
+  chooseColour(+b.dataset.i);
+});
+
+/* sizes */
+function renderSizes(){
+  sizesEl.hidden = state.mode!=='buttons';
+  sizeBtn.hidden = state.mode!=='menu';
+  if (state.mode==='buttons'){
+    const vs = visibleSizes();
+    sizesEl.style.gridTemplateColumns = `repeat(${Math.max(vs.length,4)},minmax(0,1fr))`;
+    sizesEl.innerHTML = vs.map(s=>{ const n=info(state.colour,s);
+      return `<button class="sz${n.out?' out':''}" data-s="${s}" aria-pressed="${state.size===s}" aria-label="${SIZE_NAMES[s]}${n.note?', '+n.note:''}">${s}${n.k==='pre'?'<span class="tg">PRE</span>':''}${n.k==='soon'?ICON.bell:''}</button>`; }).join('');
+  }
+}
+/* the line under the options explains the chosen size */
+function defaultHint(){
+  if (state.colour===null || !state.size) return '';
+  const s=state.size, c=COLOURS[state.colour].name, n=info(state.colour,s), alt=otherColour(s), nm=SIZE_NAMES[s];
+  const altLink = alt>=0 ? ` <a href="#" data-c="${alt}">Still in ${COLOURS[alt].name}</a>` : '';
+  if (n.k==='low') return `Only ${n.q} left in ${nm}.`;
+  if (n.k==='pre') return `Pre-order: despatched from ${n.date || 'a date to follow'}.`;
+  if (n.k==='soon') return `${nm} is sold out in ${c}.${n.date? ' Back around '+n.date+'.':''}${altLink}`;
+  if (n.k==='gone') return `${nm} is no longer available in ${c}.${altLink || ' Try another size.'}`;
+  if (n.k==='none') return `${nm} isn't made in ${c}.${altLink}`;
+  return '';
+}
+function showHint(msg, warn){
+  const html = msg || defaultHint();
+  hint.innerHTML = html; hint.hidden = !html; hint.classList.toggle('warn', !!warn);
+}
+function pickSize(s){
+  const n = info(state.colour,s);
+  if (n.k==='none'){ showHint(`${SIZE_NAMES[s]} isn't made in ${COLOURS[state.colour].name}.`); return; }
+  state.size = s; renderAll();
+  if (n.k==='soon' && state.colour!==null) openBis();
+}
+sizesEl.addEventListener('click', e=>{
+  const b=e.target.closest('.sz'); if(!b) return;
+  const s=b.dataset.s;
+  if (state.size===s){ state.size=null; renderAll(); return; }
+  pickSize(s);
+});
+hint.addEventListener('click', e=>{
+  const a=e.target.closest('a'); if(!a) return; e.preventDefault();
+  if (a.dataset.c) chooseColour(+a.dataset.c);
+  if (a.id==='emailMe') openBis();
+});
+
+/* size menu */
+function renderMenu(){
+  menu.innerHTML = `<div class="mh"><b>Choose a size</b><button class="mx" id="mx" aria-label="Close">${ICON.close}</button></div>`
+    + visibleSizes().map(s=>{ const n=info(state.colour,s);
+      return `<button class="mr${n.out?' out':''}${n.k==='none'?' none':''}${n.k==='gone'?' gone':''}" role="option" data-s="${s}" aria-selected="${state.size===s}"${n.k==='none'?' disabled':''}><span class="s">${s}</span>${state.size===s?ICON.check:(n.note?`<small${n.k==='pre'?' class="pre"':''}>${n.note}</small>`:'')}</button>`; }).join('')
+    + `<button class="mf" id="sg">${ICON.ruler}Size guide</button>`;
+}
+function openMenu(){
+  renderMenu();
+  const r = sizeBtn.getBoundingClientRect(), vh = innerHeight;
+  menu.style.left = Math.max(8, r.left)+'px';
+  menu.style.bottom = (vh - r.top + 8)+'px';
+  menu.style.top = 'auto';
+  menu.style.maxHeight = Math.max(200, r.top - (HDR - hide) - 12)+'px';
+  menuY = scrollY;
+  menu.classList.add('show'); dim.classList.add('show');
+  sizeBtn.setAttribute('aria-expanded','true'); sizeBtn.textContent = (state.size? 'Size: '+state.size : 'Size')+' ▴';
+  hideBars();
+}
+function closeMenu(){
+  if (!menu.classList.contains('show')) return;
+  menu.classList.remove('show'); if (!bis.classList.contains('show')) dim.classList.remove('show');
+  sizeBtn.setAttribute('aria-expanded','false'); updateBuy(); onScroll();
+}
+sizeBtn.addEventListener('click', ()=> menu.classList.contains('show') ? closeMenu() : openMenu());
+dim.addEventListener('click', ()=>{ closeMenu(); closeBis(); });
+menu.addEventListener('click', e=>{
+  if (e.target.closest('#mx')) { closeMenu(); return; }
+  if (e.target.closest('#sg')) { toast('The size guide opens here.'); return; }
+  const r = e.target.closest('.mr'); if (!r || r.disabled) return;
+  closeMenu(); pickSize(r.dataset.s);
+});
+addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeMenu(); closeBis(); } });
+
+/* email me when it's back: only sizes that are coming back, the chosen one filled in */
+function openBis(){
+  const opts = [];
+  COLOURS.forEach((c,i)=> visibleSizes().forEach(s=>{ if (info(i,s).k==='soon') opts.push({v:i+'|'+s, t:SIZE_NAMES[s]+' / '+c.name}); }));
+  const cur = state.colour+'|'+state.size;
+  $('bisV').innerHTML = opts.map(o=>`<option value="${o.v}"${o.v===cur?' selected':''}>${o.t}</option>`).join('');
+  $('bisF').hidden = false; $('bisDone').hidden = true;
+  bis.classList.add('show'); bis.setAttribute('aria-hidden','false'); dim.classList.add('show'); hideBars();
+  setTimeout(()=>$('bisE').focus({preventScroll:true}), 250);
+}
+function closeBis(){
+  if (!bis.classList.contains('show')) return;
+  bis.classList.remove('show'); bis.setAttribute('aria-hidden','true'); dim.classList.remove('show'); onScroll();
+}
+$('bisX').innerHTML = ICON.close;
+$('bisX').addEventListener('click', closeBis);
+$('bisOk').addEventListener('click', closeBis);
+$('bisF').addEventListener('submit', e=>{
+  e.preventDefault();
+  const em = $('bisE');
+  if (!em.value || !em.checkValidity()){ em.focus(); toast('Please check your email address'); return; }
+  const sel = $('bisV').selectedOptions[0];
+  $('bisMsg').textContent = `Thanks. We'll email you when ${sel ? sel.textContent : 'it'} is back.`;
+  $('bisF').hidden = true; $('bisDone').hidden = false;
+});
+
+/* the main button and the pinned bar say what's needed next */
+function action(){
+  if (state.colour===null) return {label:'Choose a colour', short:'Choose a colour', k:'colour'};
+  if (!state.size) return {label:'Choose a size', short:'Choose a size', k:'size'};
+  const n = info(state.colour,state.size);
+  if (n.k==='pre') return {label:'Pre-order', short:'Pre-order', k:'add'};
+  if (buyable(n)) return {label:'Add to basket', short:'Add to basket', k:'add'};
+  if (n.k==='soon') return {label:'Email me when it’s back', short:'Email me', k:'email', outline:true};
+  return {label:'Choose another size', short:'Choose a size', k:'size', outline:true};
+}
+function updateBuy(){
+  sizeBtn.textContent = (state.size? 'Size: '+state.size : 'Size')+' ▾';
+  const a = action();
+  addBtn.textContent = a.label; addBtn.className = 'btn '+(a.outline?'out':'go');
+  const sb = $('sbotBtn'); sb.textContent = a.short; sb.className = 'btn '+(a.outline?'out':'go');
+  $('sbotChoice').textContent = state.colour===null ? 'Choose a colour' : state.size ? state.size+' · '+COLOURS[state.colour].name : 'Choose a size';
+}
+function renderAll(){ renderSizes(); showHint(); updateBuy(); }
+function addToBasket(){
+  const e = entry(state.colour,state.size), nm = SIZE_NAMES[state.size], c = COLOURS[state.colour].name;
+  if (e[3]!==undefined && e[3]<=0){        // the page showed stock that has just gone
+    e[0] = 0; renderAll();
+    showHint(`Sorry, ${nm} has just sold out in ${c}. <a href="#" id="emailMe">Email me when it’s back</a>`, true);
+    return;
+  }
+  const pre = e[1]==='pre';
+  e[0]--; if (e[3]!==undefined) e[3]--;
+  state.basket++; const b=$('badge'); b.textContent=state.basket; b.style.display='block';
+  toast((pre? 'Pre-ordered: ' : 'Added to basket: ')+'Filoment Hoody, '+nm+', '+c+(pre && e[2]? '. Despatched from '+e[2]+'.' : ''));
+  renderAll();
+}
+function nudge(el, msg){ el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); showHint(msg); }
+function needSize(){
+  if (state.mode==='menu'){ openMenu(); }
+  else nudge(sizesEl, 'Choose a size.');
+}
+function doAction(){
+  const a = action();
+  if (a.k==='add') addToBasket();
+  else if (a.k==='email') openBis();
+  else if (a.k==='colour') nudge(coloursEl, 'Choose a colour first.');
+  else needSize();
+}
+addBtn.addEventListener('click', doAction);
+
+/* scroll: load position, sticky bars, snap back */
+function sheetDocTop(){ return sheet.getBoundingClientRect().top + scrollY; }
+function loadPosition(){
+  const W = gal.clientWidth, cardH = card.offsetHeight, vh = innerHeight, top = sheetDocTop();
+  const byScreen = top - (vh - cardH);           // box sits on the bottom of the screen
+  const byPhoto  = top - (HDR + W - 16);          // or stops 16px into the bottom of the photo
+  return Math.max(byScreen, byPhoto, 0);
+}
+/* the header and photo move up with the page as you scroll down, and come back as soon as you scroll up */
+let hide = 0, lastY = 0;
+function applyHide(){
+  hdrEl.style.transform = media.style.transform = `translate(-50%,${-hide}px)`;
+  stop.style.top = (HDR - hide)+'px';
+}
+function goToLoad(){ const t = loadPosition(); lastY = t; hide = 0; applyHide(); scrollTo({top:t, behavior:'instant'}); lastY = scrollY; onScroll(); }
+function hideBars(){ sbot.classList.remove('show'); stop.classList.remove('show'); }
+let menuY = 0;
+function onScroll(){
+  if (menu.classList.contains('show')) { if (Math.abs(scrollY - menuY) > 24) closeMenu(); else return; }
+  if (bis.classList.contains('show')) return;
+  const y = Math.max(0, scrollY);
+  hide = y <= 0 ? 0 : Math.min(HDR, Math.max(0, hide + (y - lastY)));
+  lastY = y; applyHide();
+  const past = buyrow.getBoundingClientRect().bottom < HDR - hide;
+  sbot.classList.toggle('show', past && state.bar==='bottom');
+  stop.classList.toggle('show', past && state.bar==='top');
+  sbot.setAttribute('aria-hidden', !(past && state.bar==='bottom'));
+  stop.setAttribute('aria-hidden', !(past && state.bar==='top'));
+}
+addEventListener('scroll', onScroll, {passive:true});
+function snapBack(thenOpen){
+  const target = sheetDocTop() - HDR;
+  hide = 0; applyHide();
+  scrollTo({top:target, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant':'smooth'});
+  const el = state.colour===null ? coloursEl : state.mode==='buttons' ? sizesEl : buyrow;
+  setTimeout(()=>{ el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); if (thenOpen && state.colour!==null && state.mode==='menu' && !state.size) openMenu(); }, 520);
+}
+$('sbotBtn').addEventListener('click', ()=>{ const a=action(); if (a.k==='add') addToBasket(); else if (a.k==='email') openBis(); else snapBack(true); });
+$('stopBtn').addEventListener('click', ()=> snapBack(false));
+$('pill').addEventListener('click', e=>{ e.preventDefault(); scrollTo({top: $('reviews').getBoundingClientRect().top + scrollY - HDR, behavior:'smooth'}); });
+
+/* prototype panel */
+const panel=$('panel'), protoBtn=$('protoBtn'), SEGS=[['segSize','mode'],['segBar','bar'],['segStock','stock']];
+function renderPanel(){
+  document.body.classList.toggle('clean', state.clean);
+  for (const [seg,key] of SEGS) [...$(seg).children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===state[key]));
+}
+protoBtn.addEventListener('click', ()=>{ const open=!panel.classList.contains('show'); panel.classList.toggle('show',open); protoBtn.setAttribute('aria-expanded',open); });
+for (const [seg,key] of SEGS) $(seg).addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return; state[key]=b.dataset.v; writeHash(); panel.classList.remove('show'); reset();
+});
+addEventListener('hashchange', ()=>{ readHash(); reset(); });
+
+function reset(){
+  stock = JSON.parse(JSON.stringify(STOCK[state.stock]));
+  state.colour=null; state.size=null; closeMenu(); closeBis(); hideBars();
+  renderPanel(); renderColours(); renderGallery(); renderAll();
+  requestAnimationFrame(goToLoad);
+}
+
+let lastW = innerWidth;
+addEventListener('resize', ()=>{ if (innerWidth!==lastW){ lastW=innerWidth; goToLoad(); } });
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+readHash(); reset();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>requestAnimationFrame(goToLoad));
+}
+</script>
+</body>
+</html>
